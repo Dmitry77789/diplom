@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Актуальный геймплей в инди-разработке · Лецу Дмитрий · Дипломный проект 2026</title>
+<meta name="description" content="Дипломный проект. Выявление актуального геймплея в инди-разработке инструментами дата-журналистики. Лецу Дмитрий, 2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #0a0a0a;
+  --bg-card: #121212;
+  --bg-elev: #181818;
+  --border: #1f1f1f;
+  --border-bright: #2a2a2a;
+  --text: #e8e8e8;
+  --text-dim: #888;
+  --text-low: #555;
+  --accent: #f5c842;
+  --accent-dim: #6a5520;
+  --accent-glow: rgba(245, 200, 66, 0.15);
+  --danger: #d65d4a;
+  --success: #6ab04c;
+  --info: #4a8ab0;
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+  opacity: 0.04;
+  pointer-events: none;
+  z-index: 100;
+  mix-blend-mode: overlay;
+}
+.mono { font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace; }
+.container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+.section { padding: 120px 0; position: relative; }
+.section-tag {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border: 1px solid var(--accent-dim);
+  background: var(--accent-glow);
+  margin-bottom: 24px;
+  border-radius: 2px;
+}
+h1, h2, h3 {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+h2 { font-size: clamp(32px, 5vw, 56px); margin-bottom: 32px; color: var(--text); }
+h3 { font-size: 22px; margin-bottom: 16px; color: var(--accent); }
+p { color: var(--text-dim); margin-bottom: 16px; font-size: 16px; }
+p.lead { font-size: 19px; color: var(--text); max-width: 760px; }
+
+/* ===== HERO ===== */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  padding: 80px 32px 60px;
+  overflow: hidden;
+}
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(245,200,66,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245,200,66,0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+}
+.hero-content { max-width: 1200px; margin: 0 auto; width: 100%; position: relative; z-index: 2; }
+.hero-meta {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--accent);
+  font-size: 13px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 32px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.hero-meta::before { content: ''; width: 40px; height: 1px; background: var(--accent); }
+.hero h1 {
+  font-size: clamp(36px, 6.5vw, 78px);
+  line-height: 1.05;
+  margin-bottom: 24px;
+  max-width: 1100px;
+}
+.hero h1 .accent { color: var(--accent); position: relative; }
+.hero h1 .accent::after { content: '_'; animation: blink 1s infinite; }
+@keyframes blink { 0%,49% { opacity: 1; } 50%,100% { opacity: 0; } }
+.hero-sub { font-size: 19px; color: var(--text-dim); max-width: 760px; margin-bottom: 40px; }
+.hero-author {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px 32px;
+  padding: 24px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  max-width: 720px;
+  margin-bottom: 32px;
+}
+.hero-author dt { color: var(--text-low); text-transform: uppercase; letter-spacing: 1px; }
+.hero-author dd { color: var(--text); }
+.hero-info {
+  display: flex;
+  gap: 48px;
+  flex-wrap: wrap;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text-low);
+}
+.hero-info div { display: flex; flex-direction: column; gap: 4px; }
+.hero-info span { color: var(--text); font-size: 14px; }
+.scroll-indicator {
+  position: absolute; bottom: 32px; left: 50%;
+  transform: translateX(-50%);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-low);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  animation: bounce 2s infinite ease-in-out;
+}
+.scroll-indicator::after { content: ''; width: 1px; height: 32px; background: linear-gradient(180deg, var(--text-low), transparent); }
+@keyframes bounce { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(8px); } }
+
+/* ===== STATS BAR ===== */
+.stats-bar {
+  background: var(--bg-card);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 48px 0;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 32px;
+}
+.stat { text-align: center; }
+.stat-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.stat-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--text-low);
+  text-transform: uppercase;
+}
+
+/* ===== GENERIC SECTION GRID ===== */
+.intro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
+.intro-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 32px;
+  border-radius: 4px;
+}
+.intro-card h4 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--accent);
+  margin-bottom: 16px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.intro-card ul { list-style: none; padding: 0; }
+.intro-card li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: var(--text-dim);
+  font-size: 14px;
+}
+.intro-card li:last-child { border-bottom: none; }
+.intro-card li span { font-family: 'JetBrains Mono', monospace; color: var(--accent); }
+
+/* ===== METHODOLOGY ===== */
+.method-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+.method-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 28px;
+  transition: all 0.3s;
+  border-radius: 4px;
+}
+.method-card:hover { border-color: var(--accent-dim); transform: translateY(-4px); }
+.method-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--accent);
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+.method-card h4 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  margin-bottom: 10px;
+  color: var(--text);
+}
+.method-card p { font-size: 13px; margin: 0; line-height: 1.55; }
+
+/* ===== DATASET CARD ===== */
+.dataset-card {
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  gap: 32px;
+  align-items: center;
+  background: var(--bg-elev);
+  border: 1px solid var(--accent-dim);
+  padding: 28px 32px;
+  border-radius: 4px;
+  margin-top: 40px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+.dataset-card:hover { border-color: var(--accent); box-shadow: 0 0 40px rgba(245, 200, 66, 0.08); }
+.dataset-card::after {
+  content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 1px;
+  background: linear-gradient(180deg, transparent, var(--accent), transparent);
+  opacity: 0.3;
+}
+.dataset-icon {
+  width: 90px; height: 100px; border: 1.5px solid var(--accent); border-radius: 2px;
+  display: flex; align-items: center; justify-content: center; flex-direction: column;
+  position: relative; background: var(--bg);
+}
+.dataset-icon::before {
+  content: ''; position: absolute; top: -1px; right: -1px;
+  width: 20px; height: 20px; border-left: 1.5px solid var(--accent); border-bottom: 1.5px solid var(--accent);
+  background: var(--bg-elev);
+}
+.dataset-icon .ext {
+  font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700; color: var(--accent); letter-spacing: 1px;
+}
+.dataset-icon .size { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-low); margin-top: 6px; letter-spacing: 1px; }
+.dataset-content h4 {
+  font-family: 'JetBrains Mono', monospace; font-size: 16px; color: var(--text);
+  margin-bottom: 6px; letter-spacing: 0.5px;
+}
+.dataset-content p { font-size: 13px; color: var(--text-dim); margin: 0 0 12px 0; line-height: 1.55; max-width: 540px; }
+.dataset-meta { display: flex; gap: 16px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-low); letter-spacing: 1px; text-transform: uppercase; }
+.dataset-meta span { display: flex; align-items: center; gap: 6px; }
+.dataset-meta span::before { content: ''; width: 4px; height: 4px; background: var(--accent); border-radius: 50%; }
+.dataset-button {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 24px;
+  background: var(--accent); color: var(--bg);
+  font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700;
+  text-decoration: none; letter-spacing: 1px; text-transform: uppercase;
+  border-radius: 2px; transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.dataset-button:hover { background: #fff; transform: translateY(-1px); }
+.dataset-button .arrow { font-size: 16px; line-height: 1; }
+@media (max-width: 768px) {
+  .dataset-card { grid-template-columns: 1fr; text-align: center; padding: 24px; }
+  .dataset-icon { margin: 0 auto; }
+  .dataset-content p { margin-left: auto; margin-right: auto; }
+  .dataset-meta { justify-content: center; flex-wrap: wrap; }
+}
+
+/* ===== DATA SECTION ===== */
+.data-section { border-top: 1px solid var(--border); }
+.data-header { display: grid; grid-template-columns: auto 1fr; gap: 48px; align-items: end; margin-bottom: 48px; }
+.data-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 88px;
+  font-weight: 800;
+  color: var(--border-bright);
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.chart-wrap {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 32px;
+  border-radius: 4px;
+  position: relative;
+}
+.chart-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.chart-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--text);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.insight {
+  background: var(--bg-elev);
+  border-left: 3px solid var(--accent);
+  padding: 24px 32px;
+  margin-top: 28px;
+  border-radius: 0 4px 4px 0;
+}
+.insight-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.insight p { color: var(--text); margin: 0; font-size: 15px; line-height: 1.65; }
+.insight.warning { border-left-color: var(--danger); }
+.insight.warning .insight-label { color: var(--danger); }
+.insight.success { border-left-color: var(--success); }
+.insight.success .insight-label { color: var(--success); }
+
+/* ===== CORRELATION DISPLAY ===== */
+.corr-display {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 32px;
+  align-items: center;
+  padding: 32px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  margin-bottom: 24px;
+}
+.corr-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 84px;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-align: center;
+}
+.corr-num.negative { color: var(--danger); }
+.corr-num.weak { color: var(--info); }
+.corr-num.strong { color: var(--success); }
+.corr-meta { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-low); margin-top: 12px; text-align: center; letter-spacing: 1px; text-transform: uppercase; }
+.corr-text h4 { font-family: 'JetBrains Mono', monospace; font-size: 16px; margin-bottom: 12px; color: var(--text); }
+.corr-text p { color: var(--text-dim); font-size: 14px; margin: 0; line-height: 1.6; }
+
+/* ===== HYPOTHESIS TABLE ===== */
+.hyp-list { list-style: none; padding: 0; }
+.hyp-list li {
+  display: grid;
+  grid-template-columns: 60px 1fr 120px;
+  gap: 24px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+}
+.hyp-list .h-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.hyp-list .h-text { color: var(--text); font-size: 15px; line-height: 1.5; }
+.hyp-list .h-status {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border-radius: 2px;
+  text-align: center;
+  border: 1px solid;
+}
+.hyp-list .h-status.confirmed { color: var(--success); border-color: var(--success); background: rgba(106,176,76,0.08); }
+.hyp-list .h-status.rejected { color: var(--danger); border-color: var(--danger); background: rgba(214,93,74,0.08); }
+.hyp-list .h-status.partial { color: var(--info); border-color: var(--info); background: rgba(74,138,176,0.08); }
+
+/* ===== SYNTHESIS ===== */
+.synthesis {
+  background: linear-gradient(180deg, var(--bg), var(--bg-card), var(--bg));
+  border-top: 1px solid var(--accent-dim);
+  border-bottom: 1px solid var(--accent-dim);
+  padding: 140px 0;
+}
+.profile-card {
+  background: var(--bg-card);
+  border: 1px solid var(--accent-dim);
+  padding: 48px;
+  border-radius: 4px;
+  position: relative;
+  box-shadow: 0 0 80px rgba(245, 200, 66, 0.05);
+}
+.profile-card::before { content: ''; position: absolute; top: -1px; left: -1px; width: 40px; height: 40px; border-top: 2px solid var(--accent); border-left: 2px solid var(--accent); }
+.profile-card::after { content: ''; position: absolute; bottom: -1px; right: -1px; width: 40px; height: 40px; border-bottom: 2px solid var(--accent); border-right: 2px solid var(--accent); }
+.profile-list { list-style: none; padding: 0; margin-top: 28px; }
+.profile-list li {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: 60px 1fr 1fr;
+  gap: 24px;
+  align-items: baseline;
+}
+.profile-list li:last-child { border-bottom: none; }
+.profile-list .num { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--accent); }
+.profile-list .key { font-family: 'JetBrains Mono', monospace; font-weight: 500; font-size: 15px; color: var(--text); }
+.profile-list .val { color: var(--text-dim); font-size: 14px; }
+
+/* ===== EXPERIMENT ===== */
+.experiment { background: var(--bg); padding: 140px 0; position: relative; overflow: hidden; }
+.experiment::before {
+  content: 'ЭКСПЕРИМЕНТ';
+  position: absolute;
+  top: 20px;
+  right: -30px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 200px;
+  font-weight: 800;
+  color: var(--border);
+  white-space: nowrap;
+  letter-spacing: -0.05em;
+  pointer-events: none;
+}
+.experiment-card { background: var(--bg-card); border: 1px solid var(--border); padding: 48px; border-radius: 4px; position: relative; z-index: 2; }
+.experiment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 28px; }
+.experiment-grid h4 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--accent);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  margin-top: 16px;
+}
+.experiment-grid h4:first-child { margin-top: 0; }
+.experiment-grid p { font-size: 14px; margin-bottom: 12px; }
+
+/* ===== VALIDATION PLAN ===== */
+.validation-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 32px; }
+.metric-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 28px;
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+}
+.metric-card:hover { border-color: var(--accent-dim); }
+.metric-card .metric-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-low);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.metric-card .metric-target {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+  margin-bottom: 12px;
+}
+.metric-card .metric-desc { color: var(--text-dim); font-size: 13px; line-height: 1.55; margin: 0; }
+.metric-card .metric-bind {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+
+/* ===== TIMELINE ===== */
+.timeline { position: relative; padding: 24px 0; }
+.timeline::before { content: ''; position: absolute; left: 60px; top: 0; bottom: 0; width: 1px; background: var(--border); }
+.timeline-item { display: grid; grid-template-columns: 120px 1fr; gap: 32px; padding: 16px 0; align-items: start; position: relative; }
+.timeline-item::before {
+  content: ''; position: absolute; left: 56px; top: 22px; width: 9px; height: 9px;
+  border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--bg);
+}
+.timeline-item.completed::before { background: var(--success); }
+.timeline-item.future::before { background: var(--border-bright); }
+.timeline-date { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--accent); padding-top: 16px; }
+.timeline-content h4 { font-family: 'JetBrains Mono', monospace; font-size: 15px; color: var(--text); margin-bottom: 6px; }
+.timeline-content p { font-size: 13px; margin: 0; color: var(--text-dim); }
+
+/* ===== CONCLUSION ===== */
+.conclusion { padding: 120px 0; border-top: 1px solid var(--border); }
+.conclusion p { font-size: 17px; max-width: 800px; color: var(--text); }
+
+/* ===== FOOTER ===== */
+footer { border-top: 1px solid var(--border); padding: 48px 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-low); }
+.footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; }
+.footer-grid h5 { color: var(--accent); margin-bottom: 12px; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; }
+.footer-grid li { list-style: none; padding: 3px 0; }
+
+/* ===== REVEAL ANIMATION ===== */
+.reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+/* ===== SVG CHART STYLES ===== */
+svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+svg .axis-text { font-family: 'JetBrains Mono', monospace; font-size: 11px; fill: var(--text-dim); }
+svg .axis-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; fill: var(--text-low); letter-spacing: 1px; }
+svg .label-text { font-family: 'JetBrains Mono', monospace; font-size: 12px; fill: var(--text); }
+svg .value-text { font-family: 'JetBrains Mono', monospace; font-size: 11px; fill: var(--accent); font-weight: 700; }
+svg .grid-line { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2,4; }
+svg .bar-fill { fill: var(--accent); transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1); }
+svg .bar-fill.dim { fill: var(--text-low); }
+svg .scatter-point { fill: var(--accent); opacity: 0; transition: opacity 0.4s ease, r 0.4s ease; }
+svg .scatter-point:hover { fill: #fff; cursor: pointer; }
+svg .donut-bg { fill: none; stroke: var(--border-bright); }
+svg .donut-fg { fill: none; stroke: var(--accent); stroke-linecap: round; transition: stroke-dasharray 1.5s cubic-bezier(0.22, 1, 0.36, 1); }
+svg .donut-fg.green { stroke: var(--success); }
+svg .donut-fg.red { stroke: var(--danger); }
+svg .donut-fg.blue { stroke: var(--info); }
+svg .corr-line { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4,4; opacity: 0; transition: opacity 1s ease 0.8s; }
+svg.in-view .corr-line { opacity: 0.6; }
+svg.in-view .scatter-point { opacity: 0.75; }
+
+@media (max-width: 768px) {
+  .intro-grid, .chart-grid-2, .experiment-grid, .hero-author { grid-template-columns: 1fr; }
+  .data-header { grid-template-columns: 1fr; gap: 16px; }
+  .data-num { font-size: 60px; }
+  .corr-display { grid-template-columns: 1fr; }
+  .corr-num { font-size: 64px; }
+  .profile-list li { grid-template-columns: 40px 1fr; }
+  .profile-list .val { grid-column: 2; }
+  .experiment::before { font-size: 80px; }
+  .section { padding: 80px 0; }
+  .hyp-list li { grid-template-columns: 50px 1fr; }
+  .hyp-list .h-status { grid-column: 2; justify-self: start; margin-top: 8px; }
+  .timeline-item { grid-template-columns: 1fr; padding-left: 80px; }
+  .timeline-item::before { left: 56px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-meta"><span>Дипломный проект · Магистратура журналистики · 2026</span></div>
+    <h1>Что играет<br><span class="accent">2024–2025</span></h1>
+    <p class="hero-sub">Выявление актуального геймплея в инди-разработке инструментами дата-журналистики. Анализ 38 успешных инди-игр последних двух лет.</p>
+    <dl class="hero-author">
+      <dt>Автор</dt><dd>Лецу Дмитрий</dd>
+      <dt>Научный руководитель</dt><dd>Водопетов Сергей Вячеславович</dd>
+      <dt>Период исследования</dt><dd>2024–2025</dd>
+    </dl>
+    <div class="hero-info">
+      <div><span>38</span><div>игр в выборке</div></div>
+      <div><span>18</span><div>параметров</div></div>
+      <div><span>20</span><div>разделов анализа</div></div>
+      <div><span>Steam</span><div>платформа</div></div>
+    </div>
+  </div>
+  <div class="scroll-indicator">Прокрутить</div>
+</section>
+
+<!-- STATS BAR -->
+<section class="stats-bar">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat"><div class="stat-num" data-count="38">0</div><div class="stat-label">Игр</div></div>
+      <div class="stat"><div class="stat-num" data-count="100" data-suffix="М+">0</div><div class="stat-label">Совокупно копий</div></div>
+      <div class="stat"><div class="stat-num" data-count="61" data-suffix="%">0</div><div class="stat-label">С бесконечным геймплеем</div></div>
+      <div class="stat"><div class="stat-num" data-count="68" data-suffix="%">0</div><div class="stat-label">С демо-версией</div></div>
+      <div class="stat"><div class="stat-num" data-count="85" data-suffix="%">0</div><div class="stat-label">Корреляция отзывов</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 01 · АКТУАЛЬНОСТЬ                                              -->
+<!-- ============================================================ -->
+<section class="section">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-tag">01 · Актуальность исследования</div>
+      <h2>Индустрия, изменившаяся за пять лет</h2>
+    </div>
+    <div class="intro-grid">
+      <div class="reveal">
+        <p class="lead">К 2025 году инди-разработка перестала быть «маленьким нишевым сегментом». Соло-разработчики и команды до 5 человек регулярно выпускают игры с продажами 1–10 миллионов копий и выручкой, сопоставимой с проектами AA-студий.</p>
+        <p>Источники этого феномена не только технологические — Steam, Unity, готовые ассеты, AI-инструменты, — но и нарративные. Аудитория всё чаще предпочитает игры с понятным крючком, ясной механикой и реиграбельностью большим бюджетам и фотореалистичной графике.</p>
+        <p>Парадокс рынка: AAA-игры с бюджетами в сотни миллионов долларов теряют аудиторию, а проекты, сделанные одним человеком за год, продают миллионы копий. Это требует количественного объяснения — какие признаки делают инди-игру актуальной сегодня?</p>
+      </div>
+      <div class="reveal intro-card">
+        <h4>Топ-5 продаж 2024–2025</h4>
+        <ul>
+          <li>Palworld <span>20М+</span></li>
+          <li>7 Days to Die <span>10М+</span></li>
+          <li>R.E.P.O. <span>7М+</span></li>
+          <li>PEAK <span>7М+</span></li>
+          <li>Satisfactory <span>5–10М</span></li>
+        </ul>
+        <p style="margin-top: 24px; font-size: 12px; color: var(--text-low); font-family: 'JetBrains Mono', monospace;">Источник: SteamDB, Gamalytic, открытые данные Steam.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 02 · ИССЛЕДОВАТЕЛЬСКИЙ ВОПРОС И ГИПОТЕЗЫ                       -->
+<!-- ============================================================ -->
+<section class="section" style="background: var(--bg-card); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-tag">02 · Исследовательский вопрос</div>
+      <h2>Шесть гипотез — шесть проверок</h2>
+      <p class="lead" style="margin-bottom: 48px;">Главный вопрос исследования: <strong style="color: var(--accent);">какие количественно измеримые признаки определяют коммерческий успех инди-игры в 2024–2025 годах?</strong> Ниже — шесть гипотез, проверенных на выборке. Результаты приводятся в дальнейших разделах.</p>
+    </div>
+    <div class="reveal">
+      <ul class="hyp-list">
+        <li><div class="h-num">H1</div><div class="h-text">Высокий рейтинг отзывов в Steam напрямую коррелирует с продажами</div><div class="h-status rejected">Опровергнута</div></li>
+        <li><div class="h-num">H2</div><div class="h-text">Низкая цена обеспечивает массовые продажи</div><div class="h-status rejected">Опровергнута</div></li>
+        <li><div class="h-num">H3</div><div class="h-text">Кооперативный режим — ключевой фактор виральности и продаж</div><div class="h-status confirmed">Подтверждена</div></li>
+        <li><div class="h-num">H4</div><div class="h-text">Стилизованная графика (low-poly, пиксель, PS1) не уступает фотореалистичной по продажам</div><div class="h-status confirmed">Подтверждена</div></li>
+        <li><div class="h-num">H5</div><div class="h-text">Наличие демо-версии повышает вероятность коммерческого успеха</div><div class="h-status partial">Частично</div></li>
+        <li><div class="h-num">H6</div><div class="h-text">Количество отзывов как индикатор вовлечённости — предиктор продаж</div><div class="h-status confirmed">Подтверждена</div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 03 · МЕТОДОЛОГИЯ                                              -->
+<!-- ============================================================ -->
+<section class="section">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-tag">03 · Методология</div>
+      <h2>Как собирались данные</h2>
+      <p class="lead" style="margin-bottom: 40px;">В выборку вошли 38 инди-игр с релизом или активной фазой раннего доступа в 2024–2025 годах, имеющие рейтинг отзывов Steam выше 78%. Каждая игра описана 18 параметрами — от жанра до возрастного диапазона аудитории.</p>
+    </div>
+    <div class="method-grid">
+      <div class="reveal method-card"><div class="method-num">/01</div><h4>Сбор количественных данных</h4><p>SteamDB, Gamalytic, Steam Store, открытые ревью-агрегаторы. Парсинг рейтингов, числа отзывов, дат релиза, цен и оценок продаж.</p></div>
+      <div class="reveal method-card"><div class="method-num">/02</div><h4>Качественная разметка</h4><p>Геймплей, особенности и визуальный стиль каждой игры размечены вручную после анализа трейлеров, обзоров и стримов.</p></div>
+      <div class="reveal method-card"><div class="method-num">/03</div><h4>Оценка продаж</h4><p>Steam не публикует точные цифры. Использовались сторонние оценки на основе числа отзывов с применением известных коэффициентов.</p></div>
+      <div class="reveal method-card"><div class="method-num">/04</div><h4>Корреляционный анализ</h4><p>Для трёх ключевых пар переменных рассчитан коэффициент Пирсона. Это позволило выявить силу и направление связи переменных.</p></div>
+    </div>
+    <div class="reveal" style="margin-top: 32px; padding: 24px; background: var(--bg-elev); border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--text-dim);">
+      <strong style="color: var(--accent);">Ограничения выборки:</strong> данные о продажах в диапазонах («2–5 млн»), оценки не учитывают продажи вне Steam, исключены AAA-проекты. Выборка отражает <em>успешные</em>, а не средние инди-игры — это анализ верхней части рынка.
+    </div>
+    <div class="reveal dataset-card">
+      <div class="dataset-icon">
+        <span class="ext">XLSX</span>
+        <span class="size">20 КБ</span>
+      </div>
+      <div class="dataset-content">
+        <h4>Открытый датасет исследования</h4>
+        <p>Полная таблица данных, на которой построена работа. Доступна для проверки расчётов и независимой переинтерпретации — это часть принципа прозрачности дата-журналистики.</p>
+        <div class="dataset-meta">
+          <span>38 строк</span>
+          <span>18 параметров</span>
+          <span>Excel-формат</span>
+        </div>
+      </div>
+      <a href="dataset.xlsx" download="aktualnyi_gameplay_dataset.xlsx" class="dataset-button">
+        Скачать <span class="arrow">↓</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 04 · ОПИСАНИЕ ВЫБОРКИ                                          -->
+<!-- ============================================================ -->
+<section class="section data-section">
+  <div class="container">
+    <div class="reveal data-header">
+      <div class="data-num">04</div>
+      <div><div class="section-tag">Описание выборки</div><h2>Распределение по годам и продажам</h2></div>
+    </div>
+    <div class="reveal">
+      <p class="lead" style="margin-bottom: 40px;">Выборка покрывает оба года равномерно. Распределение продаж сильно правоскошенное: большинство игр продают 0,5–3 млн копий, единичные хиты достигают 10–20 млн. Это типичная индустриальная картина — небольшой класс «суперхитов» формирует основную выручку.</p>
+    </div>
+    <div class="chart-grid-2">
+      <div class="reveal chart-wrap">
+        <div class="chart-title">Распределение по году релиза</div>
+        <svg class="chart" viewBox="0 0 480 300">
+          <!-- bars -->
+          <g id="year-bars">
+            <text class="label-text" x="60" y="125">2024</text>
+            <rect class="bar-fill" x="120" y="100" width="0" height="40" data-target-w="260"/>
+            <text class="value-text" x="395" y="125">26 игр</text>
+            <text class="label-text" x="60" y="205">2025</text>
+            <rect class="bar-fill" x="120" y="180" width="0" height="40" data-target-w="120"/>
+            <text class="value-text" x="255" y="205">12 игр</text>
+          </g>
+        </svg>
+      </div>
+      <div class="reveal chart-wrap">
+        <div class="chart-title">Диапазоны продаж</div>
+        <svg class="chart" viewBox="0 0 480 300">
+          <g id="sales-bins">
+            <text class="label-text" x="0" y="60">< 1 млн</text>
+            <rect class="bar-fill dim" x="100" y="44" width="0" height="20" data-target-w="135"/>
+            <text class="value-text" x="245" y="60">9</text>
+            <text class="label-text" x="0" y="100">1–3 млн</text>
+            <rect class="bar-fill" x="100" y="84" width="0" height="20" data-target-w="240"/>
+            <text class="value-text" x="350" y="100">16</text>
+            <text class="label-text" x="0" y="140">3–5 млн</text>
+            <rect class="bar-fill" x="100" y="124" width="0" height="20" data-target-w="105"/>
+            <text class="value-text" x="215" y="140">7</text>
+            <text class="label-text" x="0" y="180">5–10 млн</text>
+            <rect class="bar-fill dim" x="100" y="164" width="0" height="20" data-target-w="60"/>
+            <text class="value-text" x="170" y="180">4</text>
+            <text class="label-text" x="0" y="220">> 10 млн</text>
+            <rect class="bar-fill dim" x="100" y="204" width="0" height="20" data-target-w="30"/>
+            <text class="value-text" x="140" y="220">2</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="reveal insight">
+      <div class="insight-label">Структура рынка</div>
+      <p>42% игр выборки укладываются в диапазон 1–3 млн копий — это «типичный» успешный инди. Только 16% проектов преодолевают 5 млн. Распределение подтверждает power-law индустрии: успех нелинеен, и мега-хиты остаются редкостью даже среди коммерчески успешных проектов.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 05 · ЖАНРОВОЕ РАСПРЕДЕЛЕНИЕ                                    -->
+<!-- ============================================================ -->
+<section class="section data-section">
+  <div class="container">
+    <div class="reveal data-header">
+      <div class="data-num">05</div>
+      <div><div class="section-tag">Жанровый ландшафт</div><h2>Хоррор и кооператив — общий знаменатель</h2></div>
+    </div>
+    <div class="reveal"><p class="lead" style="margin-bottom: 40px;">Жанровая структура выборки выявляет два доминирующих направления. Хоррор и кооператив встречаются в 24% игр каждый — но именно их сочетание формирует ядро самых продаваемых проектов.</p></div>
+    <div class="reveal chart-wrap">
+      <div class="chart-title">Распределение по жанрам</div>
+      <svg class="chart" viewBox="0 0 700 400">
+        <g id="genre-bars">
+          <text class="label-text" x="0" y="44">Хоррор</text>
+          <rect class="bar-fill" x="140" y="28" width="0" height="22" data-target-w="360"/>
+          <text class="value-text" x="510" y="44">9</text>
+          <text class="label-text" x="0" y="84">Кооператив</text>
+          <rect class="bar-fill" x="140" y="68" width="0" height="22" data-target-w="360"/>
+          <text class="value-text" x="510" y="84">9</text>
+          <text class="label-text" x="0" y="124">Выживание</text>
+          <rect class="bar-fill" x="140" y="108" width="0" height="22" data-target-w="280"/>
+          <text class="value-text" x="430" y="124">7</text>
+          <text class="label-text" x="0" y="164">Симулятор</text>
+          <rect class="bar-fill" x="140" y="148" width="0" height="22" data-target-w="240"/>
+          <text class="value-text" x="390" y="164">6</text>
+          <text class="label-text" x="0" y="204">Roguelike</text>
+          <rect class="bar-fill dim" x="140" y="188" width="0" height="22" data-target-w="160"/>
+          <text class="value-text" x="310" y="204">4</text>
+          <text class="label-text" x="0" y="244">Шутер</text>
+          <rect class="bar-fill dim" x="140" y="228" width="0" height="22" data-target-w="120"/>
+          <text class="value-text" x="270" y="244">3</text>
+          <text class="label-text" x="0" y="284">Платформер</text>
+          <rect class="bar-fill dim" x="140" y="268" width="0" height="22" data-target-w="120"/>
+          <text class="value-text" x="270" y="284">3</text>
+          <text class="label-text" x="0" y="324">Стратегия</text>
+          <rect class="bar-fill dim" x="140" y="308" width="0" height="22" data-target-w="80"/>
+          <text class="value-text" x="230" y="324">2</text>
+        </g>
+      </svg>
+    </div>
+    <div class="reveal insight">
+      <div class="insight-label">Ключевое наблюдение</div>
+      <p>Среди топ-5 по продажам (R.E.P.O., PEAK, 7 Days to Die, Outlast Trials, Sons of the Forest) все игры имеют либо кооператив, либо хоррор-элементы, либо оба. Жанровый «комфорт» — ферма, спокойный симулятор — уступает по выручке играм с социальной составляющей и напряжением.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 06 · КООПЕРАТИВ                                                -->
+<!-- ============================================================ -->
+<section class="section data-section">
+  <div class="container">
+    <div class="reveal data-header">
+      <div class="data-num">06</div>
+      <div><div class="section-tag">Кооператив как фактор успеха</div><h2>«Игра с друзьями» стала стандартом</h2></div>
+    </div>
+    <div class="reveal"><p class="lead" style="margin-bottom: 40px;">Среди игр с продажами свыше 3 миллионов копий — 70% имеют кооперативный режим. Кооп превратился из дополнительной функции в маркетинговое оружие: вирусный стриминг, контент в TikTok, длинный хвост сессий с друзьями.</p></div>
+    <div class="chart-grid-2">
+      <div class="reveal chart-wrap">
+        <div class="chart-title">Доля игр с кооперативом</div>
+        <svg class="chart" viewBox="0 0 280 280">
+          <g transform="translate(140 140)">
+            <circle class="donut-bg" cx="0" cy="0" r="100" stroke-width="32"/>
+            <circle class="donut-fg" cx="0" cy="0" r="100" stroke-width="32" stroke-dasharray="0 628" transform="rotate(-90)" data-target="198"/>
+            <text x="0" y="0" text-anchor="middle" class="value-text" font-size="40" dominant-baseline="middle">32%</text>
+            <text x="0" y="32" text-anchor="middle" class="axis-label">12 из 38</text>
+          </g>
+        </svg>
+      </div>
+      <div class="reveal chart-wrap">
+        <div class="chart-title">Топ кооп-игр (млн копий)</div>
+        <svg class="chart" viewBox="0 0 480 280">
+          <g id="coop-sales">
+            <text class="label-text" x="0" y="44">R.E.P.O.</text>
+            <rect class="bar-fill" x="130" y="28" width="0" height="22" data-target-w="280"/>
+            <text class="value-text" x="420" y="44">7М</text>
+            <text class="label-text" x="0" y="84">PEAK</text>
+            <rect class="bar-fill" x="130" y="68" width="0" height="22" data-target-w="280"/>
+            <text class="value-text" x="420" y="84">7М</text>
+            <text class="label-text" x="0" y="124">Content Warning</text>
+            <rect class="bar-fill" x="130" y="108" width="0" height="22" data-target-w="140"/>
+            <text class="value-text" x="280" y="124">3.5М</text>
+            <text class="label-text" x="0" y="164">Outlast Trials</text>
+            <rect class="bar-fill" x="130" y="148" width="0" height="22" data-target-w="128"/>
+            <text class="value-text" x="268" y="164">3.2М</text>
+            <text class="label-text" x="0" y="204">Chained Together</text>
+            <rect class="bar-fill" x="130" y="188" width="0" height="22" data-target-w="80"/>
+            <text class="value-text" x="220" y="204">2М</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="reveal insight success">
+      <div class="insight-label">Гипотеза H3 подтверждена</div>
+      <p>Кооператив создаёт самовоспроизводящийся маркетинг. Игрок не просто покупает игру для себя — он рекомендует её троим друзьям, потому что нуждается в команде. R.E.P.O., PEAK, Content Warning, Chained Together — все следуют этой модели и преодолевают 2 миллиона копий за месяцы после релиза.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 07 · ВИЗУАЛЬНАЯ СТИЛИСТИКА                                     -->
+<!-- ============================================================ -->
+<section class="section data-section">
+  <div class="container">
+    <div class="reveal data-header">
+      <div class="data-num">07</div>
+      <div><div class="section-tag">Визуальная стилистика</div><h2>Low-poly побеждает фотореализм</h2></div>
+    </div>
+    <div class="reveal"><p class="lead" style="margin-bottom: 40px;">Лишь 26% успешных инди следуют реалистичной графике. Большинство — пиксель-арт, low-poly, PS1-эстетика, мультяшный стиль. Это не компромисс из-за бюджета, а сознательный выбор: ограничения формируют узнаваемость и снижают порог входа.</p></div>
+    <div class="reveal chart-wrap">
+      <div class="chart-title">Распределение визуальных стилей</div>
+      <svg class="chart" viewBox="0 0 700 360">
+        <g id="visual-bars">
+          <text class="label-text" x="0" y="34">Реалистичный 3D</text>
+          <rect class="bar-fill dim" x="170" y="20" width="0" height="20" data-target-w="350"/>
+          <text class="value-text" x="530" y="34">10</text>
+          <text class="label-text" x="0" y="70">Low-poly / PS1</text>
+          <rect class="bar-fill" x="170" y="56" width="0" height="20" data-target-w="280"/>
+          <text class="value-text" x="460" y="70">8</text>
+          <text class="label-text" x="0" y="106">Мультяшный 3D</text>
+          <rect class="bar-fill" x="170" y="92" width="0" height="20" data-target-w="210"/>
+          <text class="value-text" x="390" y="106">6</text>
+          <text class="label-text" x="0" y="142">Пиксель-арт</text>
+          <rect class="bar-fill" x="170" y="128" width="0" height="20" data-target-w="175"/>
+          <text class="value-text" x="355" y="142">5</text>
+          <text class="label-text" x="0" y="178">2D рисованный</text>
+          <rect class="bar-fill dim" x="170" y="164" width="0" height="20" data-target-w="140"/>
+          <text class="value-text" x="320" y="178">4</text>
+          <text class="label-text" x="0" y="214">Top-down</text>
+          <rect class="bar-fill" x="170" y="200" width="0" height="20" data-target-w="105"/>
+          <text class="value-text" x="285" y="214">3</text>
+          <text class="label-text" x="0" y="250">Аниме</text>
+          <rect class="bar-fill" x="170" y="236" width="0" height="20" data-target-w="70"/>
+          <text class="value-text" x="250" y="250">2</text>
+        </g>
+      </svg>
+    </div>
+    <div class="reveal insight success">
+      <div class="insight-label">Гипотеза H4 подтверждена</div>
+      <p>Pseudoregalia с PS1-графикой (цена 400₽, продажи 0,2–0,8 млн) обходит по эффективности на $1 разработки многие реалистичные игры. Balatro с минималистичной 2D-графикой — 2–5 миллионов копий. Визуальная скромность — не штраф, а опора стиля и узнаваемости.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 08 · КОРРЕЛЯЦИЯ РЕЙТИНГА С ПРОДАЖАМИ ★ ГЛАВНЫЙ РАЗДЕЛ           -->
+<!-- ============================================================ -->
+<section class="section data-section" style="background: var(--bg-card);">
+  <div class="container">
+    <div class="reveal data-header">
+      <div class="data-num">08</div>
+      <div><div class="section-tag">Корреляционный анализ</div><h2>Парадокс рейтинга и продаж</h2></div>
+    </div>
+    <div class="reveal"><p class="lead" style="margin-bottom: 32px;">Интуитивная гипотеза: чем выше рейтинг отзывов в Steam, тем больше копий продаст игра. Корреляционный анализ <strong style="color: var(--accent);">опровергает эту гипотезу</strong>. Связь между переменными отсутствует, более того — слегка отрицательная.</p></div>
+    <div class="reveal corr-display">
+      <div>
+        <div class="corr-num negative">−0,22</div>
+        <div class="corr-meta">Коэффициент Пирсона</div>
+      </div>
+      <div class="corr-text">
+        <h4>Слабая отрицательная связь</h4>
+        <p>Чем выше рейтинг отзывов в Steam, тем <em>немного ниже</em> продажи в выборке. r² = 0,047 — рейтинг объясняет менее 5% вариации продаж. С точки зрения статистики связь близка к нулевой.</p>
+      </div>
+    </div>
+    <div class="reveal chart-wrap">
+      <div class="chart-title">Рейтинг (горизонталь) vs Продажи млн (вертикаль)</div>
+      <svg class="chart" viewBox="0 0 700 380" id="rating-sales-scatter">
+        <!-- axes -->
+        <line class="grid-line" x1="60" y1="50" x2="60" y2="320"/>
+        <line class="grid-line" x1="60" y1="320" x2="660" y2="320"/>
+        <text class="axis-text" x="60" y="345">0.78</text>
+        <text class="axis-text" x="200" y="345">0.85</text>
+        <text class="axis-text" x="370" y="345">0.92</text>
+        <text class="axis-text" x="600" y="345">0.97</text>
+        <text class="axis-text" x="40" y="320" text-anchor="end">0</text>
+        <text class="axis-text" x="40" y="240" text-anchor="end">5</text>
+        <text class="axis-text" x="40" y="160" text-anchor="end">10</text>
+        <text class="axis-text" x="40" y="80" text-anchor="end">15+</text>
+        <text class="axis-label" x="360" y="370" text-anchor="middle">Рейтинг отзывов Steam</text>
+        <text class="axis-label" x="20" y="180" text-anchor="middle" transform="rotate(-90 20 180)">Продажи, млн</text>
+        <!-- points: x = 60 + (rating-0.78) * (600/0.20), y = 320 - sales * 16 -->
+        <g class="scatter-points">
+          <circle class="scatter-point" cx="600" cy="288" r="6"><title>Pseudoregalia · 0.97 · 0.5М</title></circle>
+          <circle class="scatter-point" cx="600" cy="312" r="6"><title>Rhythm Doctor · 0.96 · 0.1М</title></circle>
+          <circle class="scatter-point" cx="600" cy="288" r="6"><title>Crime Scene Cleaner · 0.96 · 1М</title></circle>
+          <circle class="scatter-point" cx="600" cy="304" r="6"><title>Fields of Mistria · 0.96 · 1М</title></circle>
+          <circle class="scatter-point" cx="600" cy="208" r="6"><title>Satisfactory · 0.96 · 7.5М</title></circle>
+          <circle class="scatter-point" cx="600" cy="264" r="6"><title>Buckshot Roulette · 0.96 · 3.5М</title></circle>
+          <circle class="scatter-point" cx="600" cy="304" r="6"><title>Nine Sols · 0.96 · 1М</title></circle>
+          <circle class="scatter-point" cx="600" cy="208" r="6"><title>Dispatch · 0.97 · 2М</title></circle>
+          <circle class="scatter-point" cx="555" cy="296" r="6"><title>MiSide · 0.97 · 1.5М</title></circle>
+          <circle class="scatter-point" cx="555" cy="208" r="6"><title>R.E.P.O. · 0.95 · 7М</title></circle>
+          <circle class="scatter-point" cx="555" cy="296" r="6"><title>Wobbly Life · 0.95 · 1М</title></circle>
+          <circle class="scatter-point" cx="555" cy="304" r="6"><title>Animal Well · 0.95 · 1М</title></circle>
+          <circle class="scatter-point" cx="555" cy="208" r="6"><title>Look Outside · 0.95 · 0.5М</title></circle>
+          <circle class="scatter-point" cx="555" cy="288" r="6"><title>Escape from Duckov · 0.96 · 2М</title></circle>
+          <circle class="scatter-point" cx="510" cy="320" r="6"><title>Hades II · 0.94 · 4М</title></circle>
+          <circle class="scatter-point" cx="510" cy="208" r="6"><title>PEAK · 0.94 · 7М</title></circle>
+          <circle class="scatter-point" cx="510" cy="288" r="6"><title>Abiotic Factor · 0.94 · 2М</title></circle>
+          <circle class="scatter-point" cx="510" cy="288" r="6"><title>My Summer Car · 0.94 · 2М</title></circle>
+          <circle class="scatter-point" cx="465" cy="304" r="6"><title>Palworld · 0.93 · 20М (большой выброс)</title></circle>
+          <circle class="scatter-point" cx="465" cy="288" r="6"><title>TCG Card Shop · 0.93 · 2М</title></circle>
+          <circle class="scatter-point" cx="420" cy="240" r="6"><title>Outlast Trials · 0.92 · 3.2М</title></circle>
+          <circle class="scatter-point" cx="420" cy="288" r="6"><title>Supermarket Sim · 0.92 · 2М</title></circle>
+          <circle class="scatter-point" cx="420" cy="288" r="6"><title>Planet Crafter · 0.92 · 2М</title></circle>
+          <circle class="scatter-point" cx="420" cy="304" r="6"><title>Dungeon Clawler · 0.92 · 0.65М</title></circle>
+          <circle class="scatter-point" cx="375" cy="288" r="6"><title>Another Crab · 0.91 · 1М</title></circle>
+          <circle class="scatter-point" cx="375" cy="296" r="6"><title>No I'm not a Human · 0.91 · 0.6М</title></circle>
+          <circle class="scatter-point" cx="330" cy="304" r="6"><title>Classrooms · 0.90 · 0.65М</title></circle>
+          <circle class="scatter-point" cx="330" cy="264" r="6"><title>Content Warning · 0.90 · 3.5М</title></circle>
+          <circle class="scatter-point" cx="330" cy="288" r="6"><title>Escape the Backrooms · 0.90 · 2М</title></circle>
+          <circle class="scatter-point" cx="240" cy="288" r="6"><title>Deep Rock Galactic Survivor · 0.88 · 2М</title></circle>
+          <circle class="scatter-point" cx="240" cy="288" r="6"><title>Chained Together · 0.88 · 2М</title></circle>
+          <circle class="scatter-point" cx="200" cy="264" r="6"><title>Manor Lords · 0.87 · 4М</title></circle>
+          <circle class="scatter-point" cx="200" cy="272" r="6"><title>Sons of the Forest · 0.87 · 3М</title></circle>
+          <circle class="scatter-point" cx="155" cy="264" r="6"><title>Enshrouded · 0.86 · 3.5М</title></circle>
+          <circle class="scatter-point" cx="155" cy="160" r="6"><title>7 Days to Die · 0.86 · 10М</title></circle>
+          <circle class="scatter-point" cx="110" cy="288" r="6"><title>Pacific Drive · 0.84 · 1М</title></circle>
+          <circle class="scatter-point" cx="60" cy="288" r="6"><title>Bodycam · 0.78 · 2М</title></circle>
+        </g>
+        <!-- regression line (negative slope) -->
+        <line class="corr-line" x1="80" y1="220" x2="640" y2="280"/>
+      </svg>
+    </div>
+    <div class="reveal insight warning">
+      <div class="insight-label">Гипотеза H1 опровергнута</div>
+      <p>Высокий рейтинг отзывов не гарантирует продажи. Игры с рейтингом 94–97% в среднем продают 2,4М копий, а игры с рейтингом 85–90% — 5,5М. Это означает, что массовая аудитория покупает не «самое качественное», а «самое заметное». Качество — необходимое, но недостаточное условие коммерческого успеха.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 09 · КОРРЕЛЯЦИЯ ЦЕНЫ С ПРОДАЖАМИ                              -->
+<!-- ============================================================ -->
+<section class="section data-section">
+  <div class="container">
+    <div class="reveal data-header">
+      <div class="data-num">09</div>
+      <div><div class="section-tag">Корреляционный анализ</div><h2>Цена не определяет успех</h2></div>
+    </div>
+    <div class="reveal"><p class="lead" style="margin-bottom: 32px;">Распространённое мнение: «снизьте цену — продастся больше копий». Данные показывают, что между ценой и продажами есть лишь слабая положительная связь — то есть скорее наоборот.</p></div>
+    <div class="reveal corr-display">
+      <div>
+        <div class="corr-num weak">+0,37</div>
+        <div class="corr-meta">Коэффициент Пирсона</div>
+      </div>
+      <div class="corr-text">
+        <h4>Слабая положительная связь</h4>
+        <p>Более дорогие игры в среднем продают чуть больше, но r² = 0,13 — цена объясняет лишь 13% вариации. Цена скорее является следствием объёма игры, чем причиной продаж.</p>
+      </div>
+    </div>
+    <div class="reveal chart-wrap">
+      <div class="chart-title">Цена (₽) vs Продажи (млн)</div>
+      <svg class="chart" viewBox="0 0 700 360" id="price-sales-scatter">
+        <line class="grid-line" x1="60" y1="50" x2="60" y2="300"/>
+        <line class="grid-line" x1="60" y1="300" x2="660" y2="300"/>
+        <text class="axis-text" x="60" y="325">250₽</text>
+        <text class="axis-text" x="220" y="325">600₽</text>
+        <text class="axis-text" x="380" y="325">950₽</text>
+        <text class="axis-text" x="540" y="325">1300₽</text>
+        <text class="axis-text" x="640" y="325">1600₽</text>
+        <text class="axis-text" x="40" y="300" text-anchor="end">0</text>
+        <text class="axis-text" x="40" y="225" text-anchor="end">5</text>
+        <text class="axis-text" x="40" y="150" text-anchor="end">10</text>
+        <text class="axis-text" x="40" y="75" text-anchor="end">20+</text>
+        <text class="axis-label" x="360" y="350" text-anchor="middle">Цена, ₽</text>
+        <text class="axis-label" x="20" y="170" text-anchor="middle" transform="rotate(-90 20 170)">Продажи, млн</text>
+        <!-- points -->
+        <g class="scatter-points">
+          <circle class="scatter-point" cx="60" cy="270" r="6"><title>Backrooms · 250₽ · 2М</title></circle>
+          <circle class="scatter-point" cx="83" cy="247" r="6"><title>Buckshot · 300₽ · 3.5М</title></circle>
+          <circle class="scatter-point" cx="106" cy="270" r="6"><title>My Summer Car · 350₽ · 2М</title></circle>
+          <circle class="scatter-point" cx="110" cy="195" r="6"><title>PEAK · 359₽ · 7М</title></circle>
+          <circle class="scatter-point" cx="122" cy="195" r="6"><title>R.E.P.O. · 385₽ · 7М</title></circle>
+          <circle class="scatter-point" cx="122" cy="293" r="6"><title>Look Outside · 385₽ · 0.1М</title></circle>
+          <circle class="scatter-point" cx="129" cy="288" r="6"><title>Pseudoregalia · 400₽ · 0.5М</title></circle>
+          <circle class="scatter-point" cx="129" cy="270" r="6"><title>Chained Together · 400₽ · 2М</title></circle>
+          <circle class="scatter-point" cx="170" cy="289" r="6"><title>No I'm Not a Human · 491₽ · 0.6М</title></circle>
+          <circle class="scatter-point" cx="197" cy="278" r="6"><title>MiSide · 550₽ · 1.5М</title></circle>
+          <circle class="scatter-point" cx="197" cy="252" r="6"><title>Outlast Trials · 550₽ · 3.2М</title></circle>
+          <circle class="scatter-point" cx="220" cy="289" r="6"><title>Classrooms · 600₽ · 0.65М</title></circle>
+          <circle class="scatter-point" cx="261" cy="270" r="6"><title>Duckov · 689₽ · 2М</title></circle>
+          <circle class="scatter-point" cx="266" cy="247" r="6"><title>Content Warning · 700₽ · 3.5М</title></circle>
+          <circle class="scatter-point" cx="266" cy="247" r="6"><title>Balatro · 700₽ · 3.5М</title></circle>
+          <circle class="scatter-point" cx="271" cy="293" r="6"><title>Rhythm Doctor · 710₽ · 0.1М</title></circle>
+          <circle class="scatter-point" cx="312" cy="270" r="6"><title>Supermarket Sim · 800₽ · 2М</title></circle>
+          <circle class="scatter-point" cx="312" cy="287" r="6"><title>Animal Well · 800₽ · 1М</title></circle>
+          <circle class="scatter-point" cx="312" cy="285" r="6"><title>TCG Card Shop · 800₽ · 2М</title></circle>
+          <circle class="scatter-point" cx="354" cy="285" r="6"><title>Crime Scene Cleaner · 890₽ · 1М</title></circle>
+          <circle class="scatter-point" cx="358" cy="285" r="6"><title>Nine Sols · 900₽ · 1М</title></circle>
+          <circle class="scatter-point" cx="358" cy="270" r="6"><title>Abiotic · 900₽ · 2М</title></circle>
+          <circle class="scatter-point" cx="381" cy="293" r="6"><title>Wobbly Life · 949₽ · 0.5М</title></circle>
+          <circle class="scatter-point" cx="404" cy="50" r="6"><title>Palworld · 1000₽ · 20М (выброс)</title></circle>
+          <circle class="scatter-point" cx="450" cy="270" r="6"><title>Dispatch · 1100₽ · 2М</title></circle>
+          <circle class="scatter-point" cx="450" cy="240" r="6"><title>Hades II · 1100₽ · 4М</title></circle>
+          <circle class="scatter-point" cx="450" cy="255" r="6"><title>Sons of Forest · 1100₽ · 3М</title></circle>
+          <circle class="scatter-point" cx="497" cy="285" r="6"><title>Another Crab · 1200₽ · 1М</title></circle>
+          <circle class="scatter-point" cx="497" cy="247" r="6"><title>Enshrouded · 1200₽ · 3.5М</title></circle>
+          <circle class="scatter-point" cx="497" cy="187" r="6"><title>Satisfactory · 1200₽ · 7.5М</title></circle>
+          <circle class="scatter-point" cx="543" cy="285" r="6"><title>Pacific Drive · 1300₽ · 1М</title></circle>
+          <circle class="scatter-point" cx="589" cy="150" r="6"><title>7 Days to Die · 1500₽ · 10М</title></circle>
+          <circle class="scatter-point" cx="589" cy="270" r="6"><title>Bodycam · 1500₽ · 2М</title></circle>
+          <circle class="scatter-point" cx="636" cy="240" r="6"><title>Manor Lords · 1600₽ · 4М</title></circle>
+        </g>
+        <line class="corr-line" x1="80" y1="270" x2="640" y2="225"/>
+      </svg>
+    </div>
+    <div class="reveal insight warning">
+      <div class="insight-label">Гипотеза H2 опровергнута</div>
+      <p>Стратегия «дёшево — значит больше продаж» не работает прямолинейно. Дешёвые игры с вирусным крючком (Buckshot, PEAK, R.E.P.O.) продают столько же, сколько дорогие глубокие системы (Manor Lords, Satisfactory). Цена должна соответствовать объёму содержимого — это всё.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 10 · КОРРЕЛЯЦИЯ ОТЗЫВОВ С ПРОДАЖАМИ ★ ГЛАВНОЕ ОТКРЫТИЕ          -->
+<!-- ============================================================ -->
+<section class="section data-section" style="background: var(--bg-card);">
+  <div class="container">
+    <div class="reveal data-header">
+      <div class="data-num">10</div>
+      <div><div class="section-tag">Корреляционный анализ</div><h2>Главный предиктор продаж найден</h2></div>
+    </div>
+    <div class="reveal"><p class="lead" style="margin-bottom: 32px;">Если рейтинг не предсказывает продажи и цена не предсказывает продажи — что же их предсказывает? Корреляционный анализ выявляет сильную связь между <strong style="color: var(--accent);">количеством отзывов</strong> и продажами.</p></div>
+    <div class="reveal corr-display">
+      <div>
+        <div class="corr-num strong">+0,85</div>
+        <div class="corr-meta">Коэффициент Пирсона</div>
+      </div>
+      <div class="corr-text">
+        <h4>Сильная положительная связь</h4>
+        <p>Количество отзывов в Steam объясняет 72% вариации продаж (r² = 0,72). Это самый сильный предиктор в выборке — фактически количество отзывов почти линейно предсказывает количество проданных копий.</p>
+      </div>
+    </div>
+    <div class="reveal chart-wrap">
+      <div class="chart-title">Количество отзывов (тыс., горизонталь) vs Продажи (млн, вертикаль)</div>
+      <svg class="chart" viewBox="0 0 700 360" id="reviews-sales-scatter">
+        <line class="grid-line" x1="60" y1="50" x2="60" y2="300"/>
+        <line class="grid-line" x1="60" y1="300" x2="660" y2="300"/>
+        <text class="axis-text" x="60" y="325">0</text>
+        <text class="axis-text" x="210" y="325">100К</text>
+        <text class="axis-text" x="360" y="325">200К</text>
+        <text class="axis-text" x="510" y="325">300К</text>
+        <text class="axis-text" x="640" y="325">400К</text>
+        <text class="axis-text" x="40" y="300" text-anchor="end">0</text>
+        <text class="axis-text" x="40" y="225" text-anchor="end">5</text>
+        <text class="axis-text" x="40" y="150" text-anchor="end">10</text>
+        <text class="axis-text" x="40" y="75" text-anchor="end">20</text>
+        <text class="axis-label" x="360" y="350" text-anchor="middle">Кол-во отзывов, тыс.</text>
+        <text class="axis-label" x="20" y="170" text-anchor="middle" transform="rotate(-90 20 170)">Продажи, млн</text>
+        <g class="scatter-points">
+          <circle class="scatter-point" cx="225" cy="270" r="6"><title>Dispatch · 130К · 2М</title></circle>
+          <circle class="scatter-point" cx="93" cy="293" r="6"><title>Rhythm Doctor · 22К · 0.1М</title></circle>
+          <circle class="scatter-point" cx="184" cy="270" r="6"><title>Duckov · 83К · 2М</title></circle>
+          <circle class="scatter-point" cx="72" cy="293" r="6"><title>Look Outside · 8К · 0.1М</title></circle>
+          <circle class="scatter-point" cx="106" cy="293" r="6"><title>Wobbly Life · 31К · 0.5М</title></circle>
+          <circle class="scatter-point" cx="226" cy="278" r="6"><title>MiSide · 131К · 1.5М</title></circle>
+          <circle class="scatter-point" cx="556" cy="195" r="6"><title>R.E.P.O. · 331К · 7М</title></circle>
+          <circle class="scatter-point" cx="444" cy="195" r="6"><title>PEAK · 256К · 7М</title></circle>
+          <circle class="scatter-point" cx="183" cy="252" r="6"><title>Outlast Trials · 82К · 3.2М</title></circle>
+          <circle class="scatter-point" cx="218" cy="270" r="6"><title>Backrooms · 125К · 2М</title></circle>
+          <circle class="scatter-point" cx="167" cy="270" r="6"><title>Supermarket Sim · 71К · 2М</title></circle>
+          <circle class="scatter-point" cx="660" cy="50" r="6"><title>Palworld · 400К · 20М (выброс)</title></circle>
+          <circle class="scatter-point" cx="217" cy="270" r="6"><title>My Summer Car · 105К · 2М</title></circle>
+          <circle class="scatter-point" cx="93" cy="291" r="6"><title>No I'm Not a Human · 22К · 0.6М</title></circle>
+          <circle class="scatter-point" cx="480" cy="255" r="6"><title>Sons of Forest · 280К · 3М</title></circle>
+          <circle class="scatter-point" cx="600" cy="150" r="6"><title>7 Days to Die · 360К · 10М</title></circle>
+          <circle class="scatter-point" cx="119" cy="285" r="6"><title>Crime Scene Cleaner · 27К · 1М</title></circle>
+          <circle class="scatter-point" cx="210" cy="247" r="6"><title>Content Warning · 120К · 3.5М</title></circle>
+          <circle class="scatter-point" cx="210" cy="247" r="6"><title>Balatro · 120К · 3.5М</title></circle>
+          <circle class="scatter-point" cx="150" cy="240" r="6"><title>Manor Lords · 60К · 4М</title></circle>
+          <circle class="scatter-point" cx="120" cy="270" r="6"><title>Deep Rock Survivor · 40К · 2М</title></circle>
+          <circle class="scatter-point" cx="165" cy="247" r="6"><title>Buckshot · 70К · 3.5М</title></circle>
+          <circle class="scatter-point" cx="165" cy="270" r="6"><title>Chained Together · 70К · 2М</title></circle>
+          <circle class="scatter-point" cx="165" cy="240" r="6"><title>Hades II · 70К · 4М</title></circle>
+          <circle class="scatter-point" cx="105" cy="270" r="6"><title>Abiotic Factor · 30К · 2М</title></circle>
+          <circle class="scatter-point" cx="165" cy="247" r="6"><title>Enshrouded · 70К · 3.5М</title></circle>
+          <circle class="scatter-point" cx="120" cy="270" r="6"><title>Planet Crafter · 40К · 2М</title></circle>
+          <circle class="scatter-point" cx="360" cy="187" r="6"><title>Satisfactory · 200К · 7.5М</title></circle>
+          <circle class="scatter-point" cx="83" cy="285" r="6"><title>Animal Well · 15К · 1М</title></circle>
+          <circle class="scatter-point" cx="83" cy="285" r="6"><title>Nine Sols · 15К · 1М</title></circle>
+          <circle class="scatter-point" cx="90" cy="285" r="6"><title>Pacific Drive · 20К · 1М</title></circle>
+          <circle class="scatter-point" cx="90" cy="285" r="6"><title>Another Crab · 20К · 1М</title></circle>
+          <circle class="scatter-point" cx="83" cy="285" r="6"><title>Fields of Mistria · 15К · 1М</title></circle>
+          <circle class="scatter-point" cx="75" cy="289" r="6"><title>Dungeon Clawler · 10К · 0.65М</title></circle>
+          <circle class="scatter-point" cx="120" cy="270" r="6"><title>TCG Card Shop · 40К · 2М</title></circle>
+          <circle class="scatter-point" cx="71" cy="288" r="6"><title>Pseudoregalia · 7К · 0.5М</title></circle>
+          <circle class="scatter-point" cx="78" cy="290" r="6"><title>Classrooms · 12К · 0.65М</title></circle>
+          <circle class="scatter-point" cx="113" cy="270" r="6"><title>Bodycam · 35К · 2М</title></circle>
+        </g>
+        <line class="corr-line" x1="60" y1="295" x2="640" y2="80" style="stroke: var(--success); opacity: 0.7;"/>
+      </svg>
+    </div>
+    <div class="reveal insight success">
+      <div class="insight-label">Гипотеза H6 подтверждена · Главное открытие</div>
+      <p>Количество отзывов отражает вовлечённость и социальное доказательство — то, что разработчики называют «sustained engagement». Это переворачивает традиционный взгляд: важно не сделать «идеальную» игру, а сделать игру, которая <em>заставляет говорить о себе</em>. Каждый отзыв — это новый кусочек видимости в алгоритмах Steam, новый стримерский ключ, новая рекомендация. Это и есть настоящий двигатель продаж.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 11 · СТРУКТУРА ПРОХОЖДЕНИЯ                                     -->
+<!-- ============================================================ -->
+<section class="section data-section">
+  <div class="container">
+    <div class="reveal data-header">
+      <div class="data-num">11</div>
+      <div><div class="section-tag">Структура прохождения</div><h2>Бесконечность побеждает финал</h2></div>
+    </div>
+    <div class="reveal"><p class="lead" style="margin-bottom: 40px;">61% игр в выборке имеют «бесконечный» геймплей — песочница, симулятор, выживание, реиграбельность без чёткой концовки. Только 18% предлагают именно финальную концовку как ключевую ценность.</p></div>
+    <div class="reveal chart-wrap">
+      <div class="chart-title">Структура прохождения игр выборки</div>
+      <svg class="chart" viewBox="0 0 700 320">
+        <g transform="translate(180 160)">
+          <circle class="donut-bg" cx="0" cy="0" r="110" stroke-width="36"/>
+          <circle class="donut-fg" cx="0" cy="0" r="110" stroke-width="36" stroke-dasharray="0 691" transform="rotate(-90)" data-target="421"/>
+          <text x="0" y="-6" text-anchor="middle" class="value-text" font-size="36" dominant-baseline="middle">61%</text>
+          <text x="0" y="22" text-anchor="middle" class="axis-label">бесконечный</text>
+        </g>
+        <g transform="translate(440 60)">
+          <rect class="bar-fill" x="0" y="0" width="14" height="14"/>
+          <text class="label-text" x="24" y="12">Бесконечный / песочница — 23 игры (61%)</text>
+        </g>
+        <g transform="translate(440 100)">
+          <rect class="bar-fill" x="0" y="0" width="14" height="14" style="fill: var(--info)"/>
+          <text class="label-text" x="24" y="12">Короткий сюжет (5–15 ч) — 6 игр (16%)</text>
+        </g>
+        <g transform="translate(440 140)">
+          <rect class="bar-fill" x="0" y="0" width="14" height="14" style="fill: var(--success)"/>
+          <text class="label-text" x="24" y="12">Сюжет с концовкой — 7 игр (18%)</text>
+        </g>
+        <g transform="translate(440 180)">
+          <rect class="bar-fill dim" x="0" y="0" width="14" height="14"/>
+          <text class="label-text" x="24" y="12">Не определено — 2 игры (5%)</text>
+        </g>
+      </svg>
+    </div>
+    <div class="reveal insight">
+      <div class="insight-label">Парадокс выбора</div>
+      <p>Нарративные хорроры с явными концовками (MiSide, No I'm not a Human, Dispatch) показывают высочайшие рейтинги — 91–97%. Но количественно их меньше. Существуют две успешные стратегии: <strong style="color: var(--accent);">либо бесконечная реиграбельность</strong>, <strong style="color: var(--accent);">либо короткий сюжет с яркой развязкой и несколькими концовками</strong>. Среднее — путь к коммерческому провалу.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 12 · ДЕМО                                                      -->
+<!-- ============================================================ -->
+<section class="section data-section">
+  <div class="container">
+    <div class="reveal data-header">
+      <div class="data-num">12</div>
+      <div><div class="section-tag">Демо-версии</div><h2>68% инди-хитов имеют демо</h2></div>
+    </div>
+    <div class="reveal"><p class="lead" style="margin-bottom: 40px;">Демо в Steam перестало быть редкостью. Большая часть успешных инди использует бесплатную демо-версию для сбора вишлистов до релиза. Steam Next Fest стал ключевой витриной отрасли.</p></div>
+    <div class="reveal chart-wrap">
+      <div class="chart-title">Наличие демо-версии в Steam</div>
+      <svg class="chart" viewBox="0 0 700 320">
+        <g transform="translate(180 160)">
+          <circle class="donut-bg" cx="0" cy="0" r="110" stroke-width="36"/>
+          <circle class="donut-fg green" cx="0" cy="0" r="110" stroke-width="36" stroke-dasharray="0 691" transform="rotate(-90)" data-target="470"/>
+          <text x="0" y="-6" text-anchor="middle" class="value-text" font-size="36" fill="#6ab04c" dominant-baseline="middle">68%</text>
+          <text x="0" y="22" text-anchor="middle" class="axis-label">с демо</text>
+        </g>
+        <g transform="translate(440 100)">
+          <rect class="bar-fill" x="0" y="0" width="14" height="14" style="fill: var(--success)"/>
+          <text class="label-text" x="24" y="12">С демо-версией — 26 игр (68%)</text>
+        </g>
+        <g transform="translate(440 140)">
+          <rect class="bar-fill dim" x="0" y="0" width="14" height="14"/>
+          <text class="label-text" x="24" y="12">Без демо — 12 игр (32%)</text>
+        </g>
+      </svg>
+    </div>
+    <div class="reveal insight">
+      <div class="insight-label">Гипотеза H5 частично подтверждена</div>
+      <p>Демо-версия — это не «отдать игру бесплатно», а маркетинговая воронка. Каждая загрузка демо конвертируется в 30–50% покупок при качественном продукте. Но демо не гарантия — некоторые мега-хиты (Outlast Trials, Bodycam, Buckshot Roulette) выходили без него. Демо — фактор «при прочих равных», но не панацея.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 13 · СТРИМЕРЫ                                                  -->
+<!-- ============================================================ -->
+<section class="section data-section">
+  <div class="container">
+    <div class="reveal data-header">
+      <div class="data-num">13</div>
+      <div><div class="section-tag">Маркетинг через стримеров</div><h2>Без стримеров — без хита</h2></div>
+    </div>
+    <div class="reveal"><p class="lead" style="margin-bottom: 40px;">Без исключений: все игры выборки с продажами свыше 1 миллиона копий играли стримеры с аудиторией 50 000+ подписчиков. Не было ни одного хита, обошедшегося без вирусного покрытия в видеоплатформах.</p></div>
+    <div class="reveal chart-wrap">
+      <div class="chart-title">Сколько игр выборки покрыты стримерами разного уровня</div>
+      <svg class="chart" viewBox="0 0 700 320">
+        <g>
+          <text class="label-text" x="0" y="44">50К+ подписчиков</text>
+          <rect class="bar-fill" x="200" y="28" width="0" height="24" data-target-w="450"/>
+          <text class="value-text" x="660" y="44">38</text>
+          <text class="label-text" x="0" y="104">100К+</text>
+          <rect class="bar-fill" x="200" y="88" width="0" height="24" data-target-w="260"/>
+          <text class="value-text" x="470" y="104">22</text>
+          <text class="label-text" x="0" y="164">200К+</text>
+          <rect class="bar-fill dim" x="200" y="148" width="0" height="24" data-target-w="95"/>
+          <text class="value-text" x="305" y="164">8</text>
+          <text class="label-text" x="0" y="224">300К+</text>
+          <rect class="bar-fill dim" x="200" y="208" width="0" height="24" data-target-w="50"/>
+          <text class="value-text" x="260" y="224">4</text>
+        </g>
+      </svg>
+    </div>
+    <div class="reveal insight">
+      <div class="insight-label">Стратегический вывод</div>
+      <p>Маркетинговый бюджет инди-разработчика сегодня — это не реклама, а ключи для стримеров и контент для коротких видео. Игры, спроектированные под стриминг (R.E.P.O., PEAK), часто строят свою механику вокруг этого с самого начала. «Стримабельность» становится частью геймдизайна.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 14 · ЦЕЛЕВАЯ АУДИТОРИЯ                                         -->
+<!-- ============================================================ -->
+<section class="section data-section">
+  <div class="container">
+    <div class="reveal data-header">
+      <div class="data-num">14</div>
+      <div><div class="section-tag">Целевая аудитория</div><h2>Ядро — 16–35 лет</h2></div>
+    </div>
+    <div class="reveal"><p class="lead" style="margin-bottom: 40px;">Возрастной диапазон ключевой аудитории инди в выборке концентрируется в возрасте 16–35 лет. Это поколение, выросшее на видеоиграх и активно потребляющее контент в Twitch/YouTube/TikTok — то есть та же группа, что формирует «стримерскую волну».</p></div>
+    <div class="reveal chart-wrap">
+      <div class="chart-title">Распределение целевой возрастной аудитории игр выборки</div>
+      <svg class="chart" viewBox="0 0 700 320">
+        <g>
+          <text class="label-text" x="0" y="44">12–35</text>
+          <rect class="bar-fill" x="120" y="28" width="0" height="24" data-target-w="280"/>
+          <text class="value-text" x="410" y="44">8 игр</text>
+          <text class="label-text" x="0" y="84">16–35</text>
+          <rect class="bar-fill" x="120" y="68" width="0" height="24" data-target-w="385"/>
+          <text class="value-text" x="515" y="84">11 игр</text>
+          <text class="label-text" x="0" y="124">16–40</text>
+          <rect class="bar-fill" x="120" y="108" width="0" height="24" data-target-w="245"/>
+          <text class="value-text" x="375" y="124">7 игр</text>
+          <text class="label-text" x="0" y="164">12–40</text>
+          <rect class="bar-fill dim" x="120" y="148" width="0" height="24" data-target-w="105"/>
+          <text class="value-text" x="235" y="164">3 игры</text>
+          <text class="label-text" x="0" y="204">Другое</text>
+          <rect class="bar-fill dim" x="120" y="188" width="0" height="24" data-target-w="320"/>
+          <text class="value-text" x="450" y="204">9 игр</text>
+        </g>
+      </svg>
+    </div>
+    <div class="reveal insight">
+      <div class="insight-label">Стратегия таргетинга</div>
+      <p>Аудитория 16–35 лет с самым высоким располагаемым доходом среди молодых пользователей и одновременно с самой высокой готовностью пробовать новое. Это «золотой» сегмент для инди-разработчика — те же люди, которые подписаны на стримеров и смотрят дев-блоги. Маркетинг и геймдизайн целятся в одну и ту же группу.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 15 · ПЛАТФОРМЕННАЯ СТРАТЕГИЯ                                   -->
+<!-- ============================================================ -->
+<section class="section data-section">
+  <div class="container">
+    <div class="reveal data-header">
+      <div class="data-num">15</div>
+      <div><div class="section-tag">Платформенная стратегия</div><h2>Windows-only — стандарт инди</h2></div>
+    </div>
+    <div class="reveal"><p class="lead" style="margin-bottom: 40px;">Среди успешных инди-игр выборки 79% поддерживают только Windows. Это контр-интуитивно: казалось бы, кросс-платформенность должна расширять аудиторию. На практике соло-разработчик предпочитает сосредоточиться на одной платформе и довести её до качества, чем распыляться.</p></div>
+    <div class="reveal chart-wrap">
+      <div class="chart-title">Платформенное покрытие</div>
+      <svg class="chart" viewBox="0 0 700 320">
+        <g transform="translate(180 160)">
+          <circle class="donut-bg" cx="0" cy="0" r="110" stroke-width="36"/>
+          <circle class="donut-fg" cx="0" cy="0" r="110" stroke-width="36" stroke-dasharray="0 691" transform="rotate(-90)" data-target="546"/>
+          <text x="0" y="-6" text-anchor="middle" class="value-text" font-size="36" dominant-baseline="middle">79%</text>
+          <text x="0" y="22" text-anchor="middle" class="axis-label">только Windows</text>
+        </g>
+        <g transform="translate(440 80)">
+          <rect class="bar-fill" x="0" y="0" width="14" height="14"/>
+          <text class="label-text" x="24" y="12">Только Windows — 30 игр (79%)</text>
+        </g>
+        <g transform="translate(440 120)">
+          <rect class="bar-fill" x="0" y="0" width="14" height="14" style="fill: var(--info)"/>
+          <text class="label-text" x="24" y="12">Windows + macOS — 4 игры (11%)</text>
+        </g>
+        <g transform="translate(440 160)">
+          <rect class="bar-fill" x="0" y="0" width="14" height="14" style="fill: var(--success)"/>
+          <text class="label-text" x="24" y="12">Windows + macOS + Linux — 3 игры (8%)</text>
+        </g>
+        <g transform="translate(440 200)">
+          <rect class="bar-fill dim" x="0" y="0" width="14" height="14"/>
+          <text class="label-text" x="24" y="12">Не указано — 1 игра (2%)</text>
+        </g>
+      </svg>
+    </div>
+    <div class="reveal insight">
+      <div class="insight-label">Принцип фокуса</div>
+      <p>Кросс-платформенная разработка добавляет ~25–40% времени и багов. Для соло-разработчика это часто означает разницу между «выпустил вовремя» и «сорвал релиз». Платформенный фокус — рациональная стратегия минимизации рисков, особенно при первой игре в линейке.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 16 · ВРЕМЕННАЯ ДИНАМИКА                                        -->
+<!-- ============================================================ -->
+<section class="section data-section">
+  <div class="container">
+    <div class="reveal data-header">
+      <div class="data-num">16</div>
+      <div><div class="section-tag">Временной анализ</div><h2>Календарь релизов 2024</h2></div>
+    </div>
+    <div class="reveal"><p class="lead" style="margin-bottom: 40px;">Распределение по месяцам выборки демонстрирует характерные «провалы» и «пики». Февраль и апрель — наиболее насыщенные месяцы, август–октябрь — относительно тихие, что традиционно объясняется подготовкой AAA-релизов осенью.</p></div>
+    <div class="reveal chart-wrap">
+      <div class="chart-title">Релизы инди-хитов по месяцам 2024 года</div>
+      <svg class="chart" viewBox="0 0 700 240">
+        <g id="month-bars">
+          <text class="axis-text" x="40" y="200" text-anchor="middle">Янв</text>
+          <rect class="bar-fill" x="20" y="180" width="40" height="0" data-target-h="50"/>
+          <text class="axis-text" x="92" y="200" text-anchor="middle">Фев</text>
+          <rect class="bar-fill" x="72" y="180" width="40" height="0" data-target-h="80"/>
+          <text class="axis-text" x="144" y="200" text-anchor="middle">Мар</text>
+          <rect class="bar-fill" x="124" y="180" width="40" height="0" data-target-h="30"/>
+          <text class="axis-text" x="196" y="200" text-anchor="middle">Апр</text>
+          <rect class="bar-fill" x="176" y="180" width="40" height="0" data-target-h="100"/>
+          <text class="axis-text" x="248" y="200" text-anchor="middle">Май</text>
+          <rect class="bar-fill" x="228" y="180" width="40" height="0" data-target-h="80"/>
+          <text class="axis-text" x="300" y="200" text-anchor="middle">Июн</text>
+          <rect class="bar-fill" x="280" y="180" width="40" height="0" data-target-h="60"/>
+          <text class="axis-text" x="352" y="200" text-anchor="middle">Июл</text>
+          <rect class="bar-fill dim" x="332" y="180" width="40" height="0" data-target-h="30"/>
+          <text class="axis-text" x="404" y="200" text-anchor="middle">Авг</text>
+          <rect class="bar-fill dim" x="384" y="180" width="40" height="0" data-target-h="50"/>
+          <text class="axis-text" x="456" y="200" text-anchor="middle">Сен</text>
+          <rect class="bar-fill" x="436" y="180" width="40" height="0" data-target-h="60"/>
+          <text class="axis-text" x="508" y="200" text-anchor="middle">Окт</text>
+          <rect class="bar-fill" x="488" y="180" width="40" height="0" data-target-h="50"/>
+          <text class="axis-text" x="560" y="200" text-anchor="middle">Ноя</text>
+          <rect class="bar-fill dim" x="540" y="180" width="40" height="0" data-target-h="20"/>
+          <text class="axis-text" x="612" y="200" text-anchor="middle">Дек</text>
+          <rect class="bar-fill" x="592" y="180" width="40" height="0" data-target-h="50"/>
+          <line class="grid-line" x1="0" y1="180" x2="660" y2="180"/>
+        </g>
+      </svg>
+    </div>
+    <div class="reveal insight">
+      <div class="insight-label">Стратегическое окно</div>
+      <p>Лучшие окна для релиза инди — конец зимы и середина весны (февраль–апрель), а также конец лета (август-сентябрь). Декабрь сложен из-за AAA-конкуренции, ноябрь — тоже. <strong style="color: var(--accent);">Для проекта «Плацкарт» (зимний хоррор) оптимально январь–февраль 2027</strong> — соответствует и сезонной атмосфере игры, и слабой конкуренции.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 17 · ОСОБЕННОСТИ ГЕЙМПЛЕЯ — КОНТЕНТ-АНАЛИЗ                     -->
+<!-- ============================================================ -->
+<section class="section data-section">
+  <div class="container">
+    <div class="reveal data-header">
+      <div class="data-num">17</div>
+      <div><div class="section-tag">Контент-анализ</div><h2>Что объединяет описания геймплея</h2></div>
+    </div>
+    <div class="reveal"><p class="lead" style="margin-bottom: 40px;">Частотный анализ ключевых слов из описаний геймплея и особенностей всех 38 игр. Чем длиннее столбец — тем чаще понятие встречается в описаниях успешных инди.</p></div>
+    <div class="reveal chart-wrap">
+      <div class="chart-title">Топ ключевых концептов в описаниях</div>
+      <svg class="chart" viewBox="0 0 700 460">
+        <g id="keyword-bars">
+          <text class="label-text" x="0" y="34">кооп / друзья</text>
+          <rect class="bar-fill" x="150" y="20" width="0" height="20" data-target-w="450"/>
+          <text class="value-text" x="610" y="34">17</text>
+          <text class="label-text" x="0" y="70">атмосфера</text>
+          <rect class="bar-fill" x="150" y="56" width="0" height="20" data-target-w="370"/>
+          <text class="value-text" x="530" y="70">14</text>
+          <text class="label-text" x="0" y="106">выживание</text>
+          <rect class="bar-fill" x="150" y="92" width="0" height="20" data-target-w="320"/>
+          <text class="value-text" x="480" y="106">12</text>
+          <text class="label-text" x="0" y="142">крафт / строительство</text>
+          <rect class="bar-fill" x="150" y="128" width="0" height="20" data-target-w="290"/>
+          <text class="value-text" x="450" y="142">11</text>
+          <text class="label-text" x="0" y="178">напряжение / страх</text>
+          <rect class="bar-fill" x="150" y="164" width="0" height="20" data-target-w="265"/>
+          <text class="value-text" x="425" y="178">10</text>
+          <text class="label-text" x="0" y="214">юмор / смешное</text>
+          <rect class="bar-fill" x="150" y="200" width="0" height="20" data-target-w="240"/>
+          <text class="value-text" x="400" y="214">9</text>
+          <text class="label-text" x="0" y="250">сюжет / выборы</text>
+          <rect class="bar-fill" x="150" y="236" width="0" height="20" data-target-w="215"/>
+          <text class="value-text" x="375" y="250">8</text>
+          <text class="label-text" x="0" y="286">прокачка / прогресс</text>
+          <rect class="bar-fill dim" x="150" y="272" width="0" height="20" data-target-w="185"/>
+          <text class="value-text" x="345" y="286">7</text>
+          <text class="label-text" x="0" y="322">исследование</text>
+          <rect class="bar-fill dim" x="150" y="308" width="0" height="20" data-target-w="160"/>
+          <text class="value-text" x="320" y="322">6</text>
+          <text class="label-text" x="0" y="358">реиграбельность</text>
+          <rect class="bar-fill dim" x="150" y="344" width="0" height="20" data-target-w="135"/>
+          <text class="value-text" x="295" y="358">5</text>
+          <text class="label-text" x="0" y="394">несколько концовок</text>
+          <rect class="bar-fill dim" x="150" y="380" width="0" height="20" data-target-w="110"/>
+          <text class="value-text" x="270" y="394">4</text>
+        </g>
+      </svg>
+    </div>
+    <div class="reveal insight">
+      <div class="insight-label">Лексический паттерн</div>
+      <p>В описаниях инди-хитов доминируют слова, связанные с социальным опытом (кооп, друзья), эмоциональным состоянием (атмосфера, напряжение, юмор) и игровыми механиками (крафт, выживание, прокачка). Сюжет упоминается значительно реже, чем эмоциональные триггеры — это подтверждает, что современный инди-геймдизайн строится не вокруг истории, а вокруг <em>переживания</em>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 18 · ПРОФИЛЬ АКТУАЛЬНОГО ИНДИ-ХИТА                            -->
+<!-- ============================================================ -->
+<section class="synthesis">
+  <div class="container">
+    <div class="reveal" style="text-align: center; margin-bottom: 56px;">
+      <div class="section-tag">18 · Синтез выводов</div>
+      <h2>Профиль актуального инди-хита</h2>
+      <p class="lead" style="margin: 0 auto;">Сводя воедино все аналитические разделы, можно составить набор признаков, статистически связанных с коммерческим успехом инди-игры в 2024–2025 годах.</p>
+    </div>
+    <div class="reveal profile-card">
+      <h3 style="margin-bottom: 8px;">10 признаков актуального геймплея</h3>
+      <p style="color: var(--text-low); font-size: 12px; font-family: 'JetBrains Mono', monospace; margin-bottom: 0;">На основе количественного и качественного анализа 38 игр выборки 2024–2025</p>
+      <ul class="profile-list">
+        <li><div class="num">/01</div><div class="key">Кооператив или социальный крючок</div><div class="val">32% игр выборки, 70% топ-продаж</div></li>
+        <li><div class="num">/02</div><div class="key">Стилизованная визуальная подача</div><div class="val">Pixel, low-poly, PS1, мультяшный 3D — 60%</div></li>
+        <li><div class="num">/03</div><div class="key">Одна сильная механика как ядро</div><div class="val">Карты, ритм, кооп-выживание, симулятор-роль</div></li>
+        <li><div class="num">/04</div><div class="key">Стримабельность как часть геймдизайна</div><div class="val">100% хитов с покрытием 50К+ стримеров</div></li>
+        <li><div class="num">/05</div><div class="key">Демо-версия для накопления вишлистов</div><div class="val">68% хитов имеют демо в Steam</div></li>
+        <li><div class="num">/06</div><div class="key">Реиграбельность или короткий сюжет</div><div class="val">Среднее проседает: ∞ или мини-сюжет</div></li>
+        <li><div class="num">/07</div><div class="key">Цена соответствует объёму</div><div class="val">300–500₽ короткие, 800–1500₽ глубокие</div></li>
+        <li><div class="num">/08</div><div class="key">Атмосферный, узнаваемый сеттинг</div><div class="val">Backrooms, плацкарт, ферма, лагерь</div></li>
+        <li><div class="num">/09</div><div class="key">Эмоциональный отклик важнее графики</div><div class="val">Контент-анализ: атмосфера и напряжение</div></li>
+        <li><div class="num">/10</div><div class="key">Маркетинг параллельно с разработкой</div><div class="val">Дев-блог как часть продукта</div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 19 · ПРАКТИЧЕСКИЙ ЭКСПЕРИМЕНТ                                 -->
+<!-- ============================================================ -->
+<section class="experiment">
+  <div class="container">
+    <div class="reveal" style="margin-bottom: 56px;">
+      <div class="section-tag">19 · Практический эксперимент</div>
+      <h2>Применение выводов: проект «Плацкарт»</h2>
+      <p class="lead">Для эмпирической проверки выявленных закономерностей в рамках работы спроектирован концепт инди-хоррора «Плацкарт» — первый эпизод серии «Свои». Дизайн осознанно следует каждому из 10 признаков актуального геймплея.</p>
+    </div>
+    <div class="reveal experiment-card">
+      <h3 style="margin-bottom: 0;">Соответствие выводам исследования</h3>
+      <div class="experiment-grid">
+        <div>
+          <h4>Сильная механика</h4>
+          <p>Психологический выбор в диалогах с попутчиком, ветвление в 4 концовки.</p>
+          <h4>Визуальная стилизация</h4>
+          <p>PS1-эстетика. Низкополигональные модели, шумовые текстуры, ограниченная палитра.</p>
+          <h4>Атмосферный сеттинг</h4>
+          <p>Ночной плацкартный поезд в СНГ конца 2000-х. Узнаваемая бытовая среда.</p>
+          <h4>Реиграбельность</h4>
+          <p>4 концовки, 5 скрытых улик, ветвящиеся диалоги.</p>
+        </div>
+        <div>
+          <h4>Стримабельность</h4>
+          <p>Замкнутая локация и постепенно нарастающее напряжение — формат, идеальный для летсплеев.</p>
+          <h4>Цена и объём</h4>
+          <p>Планируемая цена 300–400₽ за 60–80 минут геймплея.</p>
+          <h4>Демо-версия</h4>
+          <p>Бесплатный пролог за 2–3 месяца до релиза для сбора вишлистов.</p>
+          <h4>Контент-стратегия</h4>
+          <p>Дев-блог в Instagram и Telegram с первого дня разработки.</p>
+        </div>
+      </div>
+      <div style="margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--border); font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-low); letter-spacing: 1px;">
+        СТАРТ РАЗРАБОТКИ: МАЙ 2026 · РЕЛИЗ ЭПИЗОДА 1: ЯНВАРЬ 2027 · ПЛАТФОРМА: STEAM (WINDOWS, MACOS) · ДВИЖОК: UNITY 2022.3 LTS
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- 20 · ПЛАН ВАЛИДАЦИИ                                            -->
+<!-- ============================================================ -->
+<section class="section" style="background: var(--bg-card); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-tag">20 · Валидация и измерение</div>
+      <h2>Как разработка станет проверкой выводов</h2>
+      <p class="lead" style="margin-bottom: 40px;">Проект «Плацкарт» — не просто иллюстрация. Это <strong style="color: var(--accent);">эмпирическая лаборатория</strong> по проверке 10 признаков актуального геймплея. Будут собраны конкретные метрики, которые подтвердят или опровергнут выводы исследования, давая обратную связь для будущих научных работ и для практической пользы инди-разработчикам СНГ.</p>
+    </div>
+    <div class="reveal validation-grid">
+      <div class="metric-card">
+        <div class="metric-label">Метрика 1 · Вишлисты</div>
+        <div class="metric-target">≥ 5 000</div>
+        <p class="metric-desc">Целевое количество добавлений в вишлист Steam за 6 месяцев дев-блога до релиза.</p>
+        <div class="metric-bind">Проверяет: H5, контент-стратегия</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Метрика 2 · Покрытие стримерами</div>
+        <div class="metric-target">≥ 5 видео</div>
+        <p class="metric-desc">Количество прохождений на каналах с аудиторией 50К+ в течение 30 дней после релиза.</p>
+        <div class="metric-bind">Проверяет: H3, стримабельность</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Метрика 3 · Продажи (1 мес)</div>
+        <div class="metric-target">≥ 10 000 копий</div>
+        <p class="metric-desc">Минимум для подтверждения работоспособности предложенной модели «актуального инди-хита».</p>
+        <div class="metric-bind">Проверяет: H6, профиль хита</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Метрика 4 · Рейтинг Steam</div>
+        <div class="metric-target">≥ 90%</div>
+        <p class="metric-desc">«Очень положительный» рейтинг как минимальный порог качества для отбора в Steam-витрину.</p>
+        <div class="metric-bind">Проверяет: качество продукта</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Метрика 5 · Конверсия демо</div>
+        <div class="metric-target">≥ 25%</div>
+        <p class="metric-desc">Доля игроков, перешедших с бесплатного пролога к покупке полного эпизода.</p>
+        <div class="metric-bind">Проверяет: H5, воронка</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Метрика 6 · Reviews-to-Sales</div>
+        <div class="metric-target">~5%</div>
+        <p class="metric-desc">Соотношение отзывов к продажам — индикатор сильной эмоциональной вовлечённости.</p>
+        <div class="metric-bind">Проверяет: H6, вовлечённость</div>
+      </div>
+    </div>
+    <div class="reveal" style="margin-top: 56px;">
+      <h3 style="margin-bottom: 24px;">Дальнейший план</h3>
+      <div class="timeline">
+        <div class="timeline-item completed">
+          <div class="timeline-date">Май 2026</div>
+          <div class="timeline-content"><h4>Защита дипломного исследования</h4><p>Утверждение методологии и гипотез. Основа для практической части.</p></div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">Июнь–Декабрь 2026</div>
+          <div class="timeline-content"><h4>Разработка «Плацкарт». Дев-блог</h4><p>Ежедневный контент в Instagram и Telegram — сбор вишлистов и аудитории. Промежуточные данные для метрики 1.</p></div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">Октябрь 2026</div>
+          <div class="timeline-content"><h4>Бесплатный пролог</h4><p>Релиз 15-минутного бесплатного пролога. Замер метрики 5 (конверсия) на ранней стадии.</p></div>
+        </div>
+        <div class="timeline-item future">
+          <div class="timeline-date">Январь 2027</div>
+          <div class="timeline-content"><h4>Релиз эпизода 1</h4><p>Платный релиз в Steam. Старт сбора метрик 2, 3, 4, 6.</p></div>
+        </div>
+        <div class="timeline-item future">
+          <div class="timeline-date">Февраль 2027</div>
+          <div class="timeline-content"><h4>Анализ результатов</h4><p>Сравнение фактических метрик с предсказаниями исследования. Подтверждение или опровержение применимости профиля «актуального инди-хита» к проекту в реальном рынке.</p></div>
+        </div>
+        <div class="timeline-item future">
+          <div class="timeline-date">2027–2028</div>
+          <div class="timeline-content"><h4>Развитие серии «Свои»</h4><p>На основе результатов — корректировка и развитие модели для последующих эпизодов и формирование игровой студии в СНГ.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal insight" style="margin-top: 40px;">
+      <div class="insight-label">Польза проводимого исследования</div>
+      <p>Результаты работы будут полезны трём аудиториям. <strong style="color: var(--accent);">Инди-разработчикам</strong> — как практический фреймворк для проектирования коммерчески жизнеспособных проектов. <strong style="color: var(--accent);">Игровым журналистам и аналитикам</strong> — как методология применения количественных инструментов к индустриальному анализу. <strong style="color: var(--accent);">Исследователям медиа</strong> — как эмпирически проверенная модель связи между геймдизайном, маркетингом и потребительским поведением в цифровой развлекательной индустрии.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONCLUSION -->
+<section class="conclusion">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-tag">Заключение</div>
+      <h2>Что дала дата-журналистика</h2>
+      <p>Применение инструментов дата-журналистики к инди-индустрии позволило выявить закономерности, скрытые от поверхностного наблюдения. То, что в индустрии принято объяснять «вкусом» и «удачей», при количественном анализе оказывается набором повторяющихся структурных решений.</p>
+      <p>Корреляционный анализ опроверг две интуитивные гипотезы — о связи рейтинга и цены с продажами — и подтвердил неожиданную: <strong style="color: var(--accent);">главный предиктор успеха — количество отзывов</strong>, то есть вовлечённость аудитории, а не качество продукта в чистом виде.</p>
+      <p>Это не означает, что успех гарантирован соблюдением 10 признаков — но показывает, что хитовые инди-игры 2024–2025 разделяют общую логику геймдизайна. Современный инди-хит — это <strong style="color: var(--accent);">точная механика + социальная составляющая + стиль вместо технологий + продуманная маркетинговая воронка</strong>.</p>
+      <p>Дальнейшее направление исследования — лонгитюдный анализ выборки через год после релиза, эмпирическая проверка применимости профиля на собственном проекте «Плацкарт», а также сравнение с инди-хитами 2020–2022 годов для выявления эволюции рынка.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <h5>Источники данных</h5>
+        <ul>
+          <li>SteamDB.info</li>
+          <li>Gamalytic.com</li>
+          <li>Steam Store официальные страницы</li>
+          <li>Steam Revenue Calculator</li>
+          <li>Открытые ревью-агрегаторы</li>
+        </ul>
+        <a href="dataset.xlsx" download="aktualnyi_gameplay_dataset.xlsx" style="display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; padding: 8px 14px; border: 1px solid var(--accent-dim); color: var(--accent); text-decoration: none; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; border-radius: 2px; transition: all 0.2s;" onmouseover="this.style.borderColor='var(--accent)';this.style.background='var(--accent-glow)'" onmouseout="this.style.borderColor='var(--accent-dim)';this.style.background='transparent'">Датасет .xlsx ↓</a>
+      </div>
+      <div>
+        <h5>Инструменты</h5>
+        <ul>
+          <li>Python, openpyxl — обработка данных</li>
+          <li>SVG inline — визуализация</li>
+          <li>Vanilla JS — интерактивность</li>
+          <li>JetBrains Mono / Inter — типографика</li>
+        </ul>
+      </div>
+      <div>
+        <h5>Контакты</h5>
+        <ul>
+          <li>Автор: Лецу Дмитрий</li>
+          <li>Научный руководитель:</li>
+          <li>Водопетов Сергей Вячеславович</li>
+          <li>Магистратура журналистики · 2026</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ===== ANIMATED COUNTERS =====
+function animateCounter(el) {
+  const target = parseFloat(el.dataset.count);
+  const suffix = el.dataset.suffix || '';
+  const duration = 1800;
+  const start = performance.now();
+  function tick(now) {
+    const t = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const value = target * eased;
+    el.textContent = (target % 1 === 0 ? Math.floor(value) : value.toFixed(1)) + suffix;
+    if (t < 1) requestAnimationFrame(tick);
+    else el.textContent = (target % 1 === 0 ? target : target.toFixed(1)) + suffix;
+  }
+  requestAnimationFrame(tick);
+}
+
+// ===== REVEAL OBSERVER =====
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('is-visible'); revealObserver.unobserve(e.target); }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+// Counters
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { animateCounter(e.target); counterObserver.unobserve(e.target); }
+  });
+}, { threshold: 0.3 });
+document.querySelectorAll('[data-count]').forEach(el => counterObserver.observe(el));
+
+// ===== SVG CHART ANIMATIONS =====
+// Animate horizontal bars
+const barObserver = new IntersectionObserver((entries) => {
+  entries.forEach((e) => {
+    if (e.isIntersecting) {
+      const svg = e.target;
+      svg.classList.add('in-view');
+      svg.querySelectorAll('rect.bar-fill[data-target-w]').forEach((rect, i) => {
+        const targetW = parseFloat(rect.dataset.targetW);
+        setTimeout(() => {
+          rect.setAttribute('width', targetW);
+        }, 100 + i * 80);
+      });
+      // Vertical bars
+      svg.querySelectorAll('rect.bar-fill[data-target-h]').forEach((rect, i) => {
+        const targetH = parseFloat(rect.dataset.targetH);
+        const baseY = parseFloat(rect.getAttribute('y'));
+        setTimeout(() => {
+          rect.setAttribute('height', targetH);
+          rect.setAttribute('y', baseY - targetH);
+        }, 100 + i * 60);
+      });
+      // Donut chart fills
+      svg.querySelectorAll('circle.donut-fg').forEach((circle) => {
+        const target = parseFloat(circle.dataset.target);
+        const circumference = 691; // 2 * PI * 110 approx
+        setTimeout(() => {
+          circle.setAttribute('stroke-dasharray', `${target} ${circumference - target}`);
+        }, 200);
+      });
+      // Scatter points sequential fade-in
+      svg.querySelectorAll('circle.scatter-point').forEach((pt, i) => {
+        setTimeout(() => {
+          pt.style.opacity = '0.75';
+        }, 200 + i * 25);
+      });
+      barObserver.unobserve(svg);
+    }
+  });
+}, { threshold: 0.15 });
+document.querySelectorAll('svg.chart').forEach(el => barObserver.observe(el));
+</script>
+</body>
+</html>
